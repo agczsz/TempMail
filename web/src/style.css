@@ -1,5 +1,4 @@
 @import './post.css';
-@import './miuix-theme.css';
 
 * { box-sizing: border-box; }
 html { background: var(--bg); scroll-behavior: smooth; }

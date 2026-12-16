@@ -9,7 +9,6 @@ import { toastError, toasts } from './lib/toast.js';
 const route = useRoute();
 const router = useRouter();
 const theme = ref(localStorage.getItem('tm_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-const isHome = computed(() => route.path === '/');
 const standalone = computed(() => Boolean(route.meta.standalone));
 const isSetup = computed(() => route.path === '/setup');
 const session = computed(() => appState.session);
@@ -25,10 +24,6 @@ function applyTheme(value) {
   document.documentElement.dataset.theme = value;
   document.documentElement.style.colorScheme = value;
   localStorage.setItem('tm_theme', value);
-}
-function applyMiuixScope(home) {
-  if (home) delete document.documentElement.dataset.miuix;
-  else document.documentElement.dataset.miuix = 'true';
 }
 function toggleTheme() {
   theme.value = theme.value === 'dark' ? 'light' : 'dark';
@@ -50,7 +45,6 @@ function onSiteLocked(event) {
 }
 onMounted(async () => {
   applyTheme(theme.value);
-  applyMiuixScope(isHome.value);
   await loadAppState();
   if (siteGate.value && route.path !== '/unlock') {
     router.replace(`/unlock?next=${encodeURIComponent(route.fullPath)}`);
@@ -61,7 +55,6 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => { window.removeEventListener('tm:site-locked', onSiteLocked); stopNavigationRefresh(); });
 watch(theme, applyTheme);
-watch(isHome, applyMiuixScope, { immediate: true });
 watch(() => route.fullPath, () => {
   if (!appState.loaded) return;
   if (siteGate.value && route.path !== '/unlock') router.replace(`/unlock?next=${encodeURIComponent(route.fullPath)}`);
